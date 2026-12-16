@@ -65,7 +65,9 @@ function other(e){return e.cur=='TWD'?'≈ ¥'+fmt(Math.round(jp(e))):'NT$'+fmt(
 function fmt(n){return Math.round(Number(n)).toLocaleString('en-US')}
 
 /* ===== 資料層 ===== */
-function loadJS(u,cb){var e=document.createElement('script');e.src=u;e.onload=cb;e.onerror=function(){showErr('無法載入 Firebase，改用本機模式')};document.head.appendChild(e)}
+function loadJS(u,cb){var e=document.createElement('script');e.src=u;e.onload=cb;e.onerror=function(){setSub('⚠️ 本機（未連線雲端）');showErr('無法載入 Firebase，目前只存在這支手機，其他人看不到。請檢查網路後重新整理')};document.head.appendChild(e)}
+var sync='';
+function setSub(t){sync=t;document.getElementById('sub').textContent='房間：'+code+' · '+t}
 function showErr(m){var el=document.getElementById('app');el.insertAdjacentHTML('afterbegin','<div class="warn">'+esc(m)+'</div>')}
 window.onerror=function(m){showErr('發生錯誤：'+m)};
 function gate(){
@@ -80,7 +82,7 @@ function start(){
 }
 function init(c){
   code=c;
-  document.getElementById('sub').textContent='房間：'+code+(FIREBASE_CONFIG?' · 即時同步':' · 僅本機測試');
+  setSub(FIREBASE_CONFIG?'連線雲端中…':'僅本機測試');
   var r=parseFloat(L('tk_rate'));if(r>0)rate=r;
   draft=newDraft('12/22');
   function local(){try{expenses=JSON.parse(L('tk_exp_'+code)||'[]')}catch(e){expenses=[]}render()}
@@ -91,9 +93,9 @@ function init(c){
         try{
           firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
           var base=db.collection('trips').doc(code);
-          base.collection('expenses').orderBy('ts').onSnapshot(function(sn){expenses=sn.docs.map(function(d){var x=d.data();x.id=d.id;return x});render()},function(e){showErr('連線失敗：'+e.message)});
+          base.collection('expenses').orderBy('ts').onSnapshot(function(sn){setSub(sn.metadata.fromCache&&!sn.metadata.hasPendingWrites?'⚠️ 尚未連上雲端':'✅ 雲端同步中');expenses=sn.docs.map(function(d){var x=d.data();x.id=d.id;return x});render()},function(e){setSub('⚠️ 本機（雲端連線失敗）');showErr('連線失敗：'+e.message+'。目前資料只在這支手機')});
           base.onSnapshot(function(d){var x=d.data();if(x&&x.rate>0){rate=x.rate;S('tk_rate',rate);render()}});
-        }catch(e){showErr('Firebase 設定有誤：'+e.message);local()}
+        }catch(e){setSub('⚠️ 本機（設定有誤）');showErr('Firebase 設定有誤：'+e.message);local()}
       });
     });
   }else local();
