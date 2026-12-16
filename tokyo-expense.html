@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京記帳</title>
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#4a3b32;--sub:#8c7b6e;--line:#e6d9cb;--acc:#c98b6b;--soft:#f6e9df;--pos:#4f8a5b;--neg:#c0563f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.5}
+header{padding:22px 16px 8px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+.tabs{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);z-index:5;justify-content:center}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px 16px;font-size:14px;color:var(--sub);cursor:pointer}
+.tab.on{background:var(--soft);border-color:var(--acc);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(120,90,60,.06)}
+.box h3{margin:0 0 8px;font-size:16px}
+label{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}
+input,select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);border-radius:14px;padding:5px 12px;font-size:14px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--soft);border-color:var(--acc)}
+button{border:0;border-radius:12px;background:var(--acc);color:#fff;padding:11px;font-size:16px;width:100%;margin-top:12px;cursor:pointer}
+button.ghost{background:#fff;color:var(--sub);border:1.5px solid var(--line);width:auto;padding:5px 12px;font-size:13px;margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.it{padding:10px 0;border-bottom:1px dashed var(--line)}.it:last-child{border:0}
+.it .n{font-weight:600}.it .s{font-size:12px;color:var(--sub)}
+.amt{text-align:right;font-weight:700}.amt small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.bar{height:8px;border-radius:4px;background:var(--acc);margin-top:3px}
+.status{font-size:12px;color:var(--sub);text-align:center;margin-bottom:8px}
+.del{color:var(--neg);cursor:pointer;font-size:13px;margin-left:8px}
+.warn{background:#fff4e0;border:1px solid #f0d9a8;border-radius:12px;padding:10px;font-size:13px;margin-bottom:12px}
+</style></head><body>
+<header><h1>🗼 東京記帳</h1><p id="sub"></p></header>
+<div class="tabs" id="tabs"></div>
+<main id="app"></main>
+<script>
+/* ===== 1. 貼上你的 firebaseConfig（沒貼就是只存本機測試模式）===== */
+var FIREBASE_CONFIG = {apiKey:"AIzaSyDjhQn1KHBa6X2OnBAMOLSljOmCAemxN9E",authDomain:"tokyo-expense.firebaseapp.com",projectId:"tokyo-expense",storageBucket:"tokyo-expense.firebasestorage.app",messagingSenderId:"994872386574",appId:"1:994872386574:web:1251ab86f59b9344d9885f"};
+/* 範例：
+var FIREBASE_CONFIG = {apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
+*/
+
+var MEMBERS=[
+ {n:'方方',from:'12/22',to:'12/26'},
+ {n:'恩恩',from:'12/22',to:'12/26'},
+ {n:'小佩',from:'12/22',to:'12/26'},
+ {n:'小伃',from:'12/22',to:'12/27'},
+ {n:'苬苬',from:'12/23',to:'12/27'}];
+var DATES=['12/22','12/23','12/24','12/25','12/26','12/27'];
+var CATS=['🍜 餐飲','🚃 交通','🛍️ 購物','🏨 住宿','🎫 門票雪票','📦 其他'];
+var ME=L('tk_me')||'',flt='all',rate=0.21, expenses=[], tab='add', db=null, code='', draft=null;
+
+function L(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function S(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function present(d){var i=DATES.indexOf(d);return MEMBERS.filter(function(m){return DATES.indexOf(m.from)<=i&&i<=DATES.indexOf(m.to)}).map(function(m){return m.n})}
+function newDraft(d){return {date:d||'12/22',cur:'JPY',cat:CATS[0],payer:ME,who:present(d||'12/22'),name:'',amt:''}}
+function twd(j){return Math.round(j*rate)}
+function jp(e){return e.cur=='TWD'?e.amt/rate:e.amt}
+function orig(e){return e.cur=='TWD'?'NT$'+fmt(e.amt):'¥'+fmt(e.amt)}
+function other(e){return e.cur=='TWD'?'≈ ¥'+fmt(Math.round(jp(e))):'NT$'+fmt(twd(e.amt))}
+function fmt(n){return Math.round(Number(n)).toLocaleString('en-US')}
+
+/* ===== 資料層 ===== */
+function loadJS(u,cb){var e=document.createElement('script');e.src=u;e.onload=cb;e.onerror=function(){showErr('無法載入 Firebase，改用本機模式')};document.head.appendChild(e)}
+function showErr(m){var el=document.getElementById('app');el.insertAdjacentHTML('afterbegin','<div class="warn">'+esc(m)+'</div>')}
+window.onerror=function(m){showErr('發生錯誤：'+m)};
+function gate(){
+  document.getElementById('tabs').innerHTML='';
+  document.getElementById('app').innerHTML='<div class="box"><h3>輸入通關密語</h3><div class="muted" style="font-size:13px;color:var(--sub)">5 個人輸入同一個密語（例如 tokyo1222），就會看到同一本帳</div><input id="codeIn" placeholder="通關密語" style="margin-top:10px"><button onclick="setCode()">進入</button></div>';
+}
+function setCode(){var v=document.getElementById('codeIn').value.trim();if(!v)return;S('tk_code',v);init(v)}
+function start(){
+  var c=L('tk_code');
+  if(!c){gate();return}
+  init(c);
+}
+function init(c){
+  code=c;
+  document.getElementById('sub').textContent='房間：'+code+(FIREBASE_CONFIG?' · 即時同步':' · 僅本機測試');
+  var r=parseFloat(L('tk_rate'));if(r>0)rate=r;
+  draft=newDraft('12/22');
+  function local(){try{expenses=JSON.parse(L('tk_exp_'+code)||'[]')}catch(e){expenses=[]}render()}
+  if(FIREBASE_CONFIG){
+    expenses=[];render();
+    loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',function(){
+      loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',function(){
+        try{
+          firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+          var base=db.collection('trips').doc(code);
+          base.collection('expenses').orderBy('ts').onSnapshot(function(sn){expenses=sn.docs.map(function(d){var x=d.data();x.id=d.id;return x});render()},function(e){showErr('連線失敗：'+e.message)});
+          base.onSnapshot(function(d){var x=d.data();if(x&&x.rate>0){rate=x.rate;S('tk_rate',rate);render()}});
+        }catch(e){showErr('Firebase 設定有誤：'+e.message);local()}
+      });
+    });
+  }else local();
+}
+function addExp(x){
+  if(db){db.collection('trips').doc(code).collection('expenses').add(Object.assign({ts:Date.now()},x))}
+  else{x.id=String(Date.now());x.ts=Date.now();expenses.push(x);S('tk_exp_'+code,JSON.stringify(expenses));render()}
+}
+function delExp(id){
+  if(!confirm('刪除這筆？'))return;
+  if(db){db.collection('trips').doc(code).collection('expenses').doc(id).delete()}
+  else{expenses=expenses.filter(function(e){return e.id!==id});S('tk_exp_'+code,JSON.stringify(expenses));render()}
+}
+function seedKnown(){
+  var all=MEMBERS.map(function(m){return m.n});
+  var seeds=[
+   {by:ME||'',cur:'TWD',date:'12/24',cat:'🏨 住宿',payer:'方方',who:all.slice(),name:'輕井澤王子大飯店 西館 2 晚（預付）',amt:51007},
+   {by:ME||'',cur:'TWD',date:'12/22',cat:'🏨 住宿',payer:'小佩',who:all.slice(),name:'Ostay Ueno 2 晚（Booking 預付）',amt:22522},
+   {by:ME||'',cur:'TWD',date:'12/25',cat:'🎫 門票雪票',payer:'小佩',who:all.slice(),name:'Jeff 滑雪課 5 人（含 9 折與交通費）',amt:20600},
+   {by:ME||'',cur:'JPY',date:'12/24',cat:'🚃 交通',payer:'小伃',who:all.slice(),name:'北陸新幹線 ASAMA607＋610（5 位）',amt:79488}];
+  var have=expenses.map(function(e){return e.name});
+  var add=seeds.filter(function(x){return have.indexOf(x.name)<0});
+  if(!add.length)return alert('這兩筆已經匯入過了');
+  if(!confirm('匯入 '+add.length+' 筆：\n'+add.map(function(x){return x.name+'（'+x.payer+' 付）'}).join('\n')))return;
+  add.forEach(addExp);
+}
+function setRate(v){v=parseFloat(v);if(!(v>0))return;rate=v;S('tk_rate',v);if(db)db.collection('trips').doc(code).set({rate:v},{merge:true});render()}
+
+/* ===== 畫面 ===== */
+function go(t){tab=t;render()}
+function render(){
+  var tb='';[['add','＋ 記一筆'],['list','明細'],['settle','結算']].forEach(function(x){tb+='<div class="tab'+(tab==x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</div>'});
+  document.getElementById('tabs').innerHTML=tb;
+  var h='';
+  if(!FIREBASE_CONFIG)h+='<div class="warn">目前是「本機測試模式」：資料只存在這支手機，其他人看不到。貼上 Firebase 設定後才會 5 人即時共用。</div>';
+  h+=tab=='add'?vAdd():tab=='list'?vList():vSettle();
+  document.getElementById('app').innerHTML=h;
+}
+function chips(arr,sel,fn,multi){return '<div class="chips">'+arr.map(function(a){var on=multi?sel.indexOf(a)>=0:sel===a;return '<span class="chip'+(on?' on':'')+'" onclick="'+fn+'(\''+a+'\')">'+a+'</span>'}).join('')+'</div>'}
+function vAdd(){
+  var d=draft,names=MEMBERS.map(function(m){return m.n});
+  return meBox()+'<div class="box"><h3>記一筆</h3>'+
+  '<div class="two"><div><label>日期</label><select onchange="dDate(this.value)">'+DATES.map(function(x){return '<option'+(x==d.date?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'+
+  '<div><label>金額（<span class="chip'+(d.cur=='JPY'?' on':'')+'" onclick="dCur(\'JPY\')">¥ 日圓</span> <span class="chip'+(d.cur=='TWD'?' on':'')+'" onclick="dCur(\'TWD\')">NT$ 台幣</span>）</label><input id="amt" type="number" inputmode="decimal" value="'+esc(d.amt)+'" oninput="draft.amt=this.value"></div></div>'+
+  '<label>項目</label><input id="nm" value="'+esc(d.name)+'" placeholder="例：一蘭拉麵" oninput="draft.name=this.value">'+
+  '<label>分類</label>'+chips(CATS,d.cat,'dCat',false)+
+  '<label>誰付的錢</label>'+chips(names,d.payer,'dPayer',false)+
+  '<label>誰要分攤（可多選；已依當天在東京的人預選）</label>'+chips(names,d.who,'dWho',true)+
+  '<button onclick="submitExp()">儲存</button></div>';
+}
+function meBox(){
+  var names=MEMBERS.map(function(m){return m.n});
+  return '<div class="box"><h3>我是誰</h3><div class="s" style="font-size:12px;color:var(--sub);margin-bottom:6px">選一次就會記住，記帳時自動帶入你付的錢</div>'+chips(names,ME,'setMe',false)+'</div>';
+}
+function setMe(v){ME=v;S('tk_me',v);draft.payer=v;render()}
+function setFlt(v){flt=v;render()}
+function dCur(v){draft.cur=v;render()}
+function dDate(v){draft.date=v;draft.who=present(v);render()}
+function dCat(v){draft.cat=v;render()}
+function dPayer(v){draft.payer=v;render()}
+function dWho(v){var i=draft.who.indexOf(v);if(i>=0)draft.who.splice(i,1);else draft.who.push(v);render()}
+function submitExp(){
+  var a=parseFloat(draft.amt);
+  if(!(a>0))return alert('請輸入金額');
+  if(!draft.name.trim())return alert('請輸入項目');
+  if(!draft.payer)return alert('請選擇誰付的錢');
+  if(!draft.who.length)return alert('請至少選一位分攤的人');
+  addExp({by:ME,cur:draft.cur,date:draft.date,cat:draft.cat,payer:draft.payer,who:draft.who.slice(),name:draft.name.trim(),amt:a});
+  var dt=draft.date;draft=newDraft(dt);tab='list';render();
+}
+function vList(){
+  var tot=expenses.reduce(function(s,e){return s+jp(e)},0);
+  var h='<div class="box"><div class="row"><div><div class="s" style="font-size:13px;color:var(--sub)">總支出</div><div style="font-size:24px;font-weight:700">¥'+fmt(tot)+'</div><div style="color:var(--sub);font-size:13px">約 NT$'+fmt(twd(tot))+'</div></div>'+
+  '<div style="text-align:right"><label style="margin:0">匯率 ¥1 = NT$</label><input style="width:90px" type="number" step="0.001" value="'+rate+'" onchange="setRate(this.value)"></div></div></div>';
+  h+='<div class="chips" style="margin-bottom:12px">'+[['all','全部'],['paid','我付的'],['share','我分攤的']].map(function(x){return '<span class="chip'+(flt==x[0]?' on':'')+'" onclick="setFlt(\''+x[0]+'\')">'+x[1]+'</span>'}).join('')+'</div>';
+  h+='<div style="text-align:center;margin-bottom:12px"><button class="ghost" onclick="seedKnown()">匯入已知帳目（兩間住宿、新幹線、滑雪課）</button></div>';
+  if(!expenses.length)return h+'<div class="box" style="text-align:center;color:var(--sub)">還沒有記帳，點上面「＋ 記一筆」</div>';
+  DATES.forEach(function(d){
+    var xs=expenses.filter(function(e){return e.date==d&&(flt=='all'||(flt=='paid'&&e.payer==ME)||(flt=='share'&&e.who.indexOf(ME)>=0))});if(!xs.length)return;
+    var sub=xs.reduce(function(s,e){return s+jp(e)},0);
+    h+='<div class="box"><div class="row"><h3>'+d+'</h3><span style="color:var(--sub);font-size:13px">¥'+fmt(sub)+' ≈ NT$'+fmt(twd(sub))+'</span></div>';
+    xs.forEach(function(e){
+      h+='<div class="it"><div class="row"><div><div class="n">'+esc(e.name)+'</div><div class="s">'+e.cat+' · '+esc(e.payer)+' 付 · 分攤：'+e.who.map(esc).join('、')+'</div></div>'+
+      '<div class="amt">'+orig(e)+'<small>'+other(e)+'<span class="del" onclick="delExp(\''+e.id+'\')">刪除</span></small></div></div></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+function vSettle(){
+  var bal={};MEMBERS.forEach(function(m){bal[m.n]={paid:0,owe:0}});
+  expenses.forEach(function(e){
+    if(bal[e.payer])bal[e.payer].paid+=jp(e);
+    var sh=jp(e)/e.who.length;e.who.forEach(function(p){if(bal[p])bal[p].owe+=sh});
+  });
+  var h='<div class="box"><h3>每個人</h3>';
+  var net=[];
+  MEMBERS.forEach(function(m){
+    var b=bal[m.n],n=b.paid-b.owe;net.push({n:m.n,v:n});
+    h+='<div class="it"><div class="row"><div><div class="n">'+m.n+(m.n==ME?'（我）':'')+'</div><div class="s">先付 ¥'+fmt(Math.round(b.paid))+' · 應分攤 ¥'+fmt(Math.round(b.owe))+'</div></div>'+
+    '<div class="amt '+(n>=0?'pos':'neg')+'">'+(n>=0?'應收 ':'應付 ')+'¥'+fmt(Math.abs(Math.round(n)))+'<small>NT$'+fmt(twd(Math.abs(n)))+'</small></div></div></div>';
+  });
+  h+='</div>';
+  var cr=net.filter(function(x){return x.v>0.5}).map(function(x){return {n:x.n,v:x.v}}).sort(function(a,b){return b.v-a.v});
+  var de=net.filter(function(x){return x.v<-0.5}).map(function(x){return {n:x.n,v:-x.v}}).sort(function(a,b){return b.v-a.v});
+  h+='<div class="box"><h3>怎麼轉帳最少筆</h3>';
+  var i=0,j=0,any=false;
+  while(i<de.length&&j<cr.length){
+    var t=Math.min(de[i].v,cr[j].v);any=true;
+    h+='<div class="it"><div class="row"><div class="n">'+de[i].n+' → '+cr[j].n+'</div><div class="amt">¥'+fmt(Math.round(t))+'<small>NT$'+fmt(twd(t))+'</small></div></div></div>';
+    de[i].v-=t;cr[j].v-=t;if(de[i].v<0.5)i++;if(cr[j].v<0.5)j++;
+  }
+  if(!any)h+='<div style="color:var(--sub)">目前沒有需要轉帳的款項</div>';
+  h+='</div>';
+  var cat={};expenses.forEach(function(e){cat[e.cat]=(cat[e.cat]||0)+jp(e)});
+  var mx=Math.max.apply(null,Object.keys(cat).map(function(k){return cat[k]}).concat([1]));
+  h+='<div class="box"><h3>分類統計</h3>';
+  CATS.forEach(function(c){if(!cat[c])return;h+='<div class="it"><div class="row"><span>'+c+'</span><span>¥'+fmt(cat[c])+'</span></div><div class="bar" style="width:'+Math.round(cat[c]/mx*100)+'%"></div></div>'});
+  h+='</div><div style="text-align:center"><button class="ghost" onclick="S(\'tk_code\',\'\');location.reload()">換房間密語</button></div>';
+  return h;
+}
+start();
+</script></body></html>

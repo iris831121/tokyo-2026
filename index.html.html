@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京輕井澤 5天4夜</title>
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#4a3b32;--sub:#8c7b6e;--line:#e6d9cb;--acc:#c98b6b;--soft:#f6e9df;--blue:#e8f0f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.55}
+.hero{padding:28px 16px 12px;text-align:center}
+.hero h1{margin:0;font-size:24px}.hero p{margin:6px 0 0;color:var(--sub);font-size:14px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
+.tab{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:6px 14px;text-align:center;font-size:13px;color:var(--sub);cursor:pointer}
+.tab b{display:block;font-size:18px;font-weight:400}
+.tab.on{background:var(--soft);border-color:var(--acc);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+h2{font-size:18px;margin:4px 0 12px}
+.t{display:flex;gap:12px;margin-bottom:12px}
+.time{flex:none;width:52px;text-align:right;font-weight:700;color:var(--acc);font-size:14px;padding-top:12px}
+.c{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 2px 6px rgba(120,90,60,.06)}
+.c h3{margin:0;font-size:16px}
+.c p{margin:4px 0 0;font-size:14px;color:var(--sub);white-space:pre-line}
+.c.hl{background:var(--blue)}
+.pin{font-size:13px;color:var(--acc);text-decoration:none;margin-left:6px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 6px;font-size:16px}
+.box ul{margin:0;padding-left:18px;font-size:14px;color:var(--sub)}
+.big{font-size:22px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:var(--sub);font-size:13px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--acc);font-size:13px}
+</style></head><body>
+<div class="hero"><h1>🗼 東京・輕井澤 5天4夜</h1><p>2026/12/22 – 12/26 · 滑雪家族旅</p><p><a href="tokyo-weather.html" style="color:var(--acc);text-decoration:none">🌤️ 看天氣</a> · <a href="tokyo-expense.html" style="color:var(--acc);text-decoration:none">💴 記帳</a></p></div>
+<div class="tabs" id="tabs"></div>
+<main id="app"></main>
+<script>
+function M(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+var DAYS=[
+{tab:'Day 1',d:'12/22 (二)',e:'🛬',title:'抵達東京・上野',items:[
+ ['09:00','出門','',null],
+ ['12:50','✈️ CX450 桃園T1 → 成田T2','16:50 抵達｜手提 7KG、託運 23KG',null,1],
+ ['17:30','成田T2航廈','搭 SKYLINER 到京成上野\n轉銀座線 上野(G16)→稻荷町(G17) 2號出口(電梯)',null],
+ ['19:00','Check in：Ostay Ueno','豪華家庭房（54 m²、4 張大號雙人床，5 位）｜入住時間 16:00–22:00，預計 19:00–20:00 到\n❌ 不含早餐\n🍳 有小廚房：爐灶、冰箱、微波爐、電燒水壺、廚具、餐桌\n🧺 洗衣機、空調、暖氣、電視、免費 WiFi\n🧴 免費洗浴用品、毛巾、拖鞋、吹風機、浴缸或淋浴、額外衛生間\n🚭 禁菸｜不設停車場',M('Ostay Ueno')],
+ ['19:00','晚餐 + 逛街','晚餐選項：鴨To蔥、天天蕎蕎 Umean、炸豬排 山家\n藥妝：OS Drug\n伴手禮：唐吉訶德 御徒町店 (24HR)\n超市：maruetsu Higashiueno (24HR)',M('唐吉訶德 御徒町店')],
+ ['21:00','宵夜','居酒屋串燒：鳥大志 上野本店（~23:30）',M('鳥大志 上野本店')],
+ ['22:00','回飯店','Ostay Ueno',null]]},
+{tab:'Day 2',d:'12/23 (三)',e:'🛍️',title:'苬苬加入・六本木點燈',items:[
+ ['16:50','苬苬抵達成田T2','CX450（12:50 桃園 → 16:50 成田），自行前往東京',null],
+ ['19:30','苬苬與大家會合吃晚餐','地點待定',null,1],
+ ['晚餐後','🎄 看六本木點燈','最晚 22:00 熄燈，記得在熄燈前到',M('六本木ヒルズ けやき坂イルミネーション')]]},
+{tab:'Day 3',d:'12/24 (四)',e:'🚄',title:'上野 → 輕井澤',items:[
+ ['08:30','出門：上野車站','步行 17 分鐘或搭計程車\n先在 Ostay Ueno 退房（退房時限 10:00）',M('上野駅')],
+ ['09:00','上野車站換紙本車票','5 位的新幹線 QR 不能直接進站，需先換成紙本車票（出發前要換好）',null],
+ ['09:15','買早餐','上野車站內逛逛',null],
+ ['09:50','🚄 北陸新幹線 ASAMA607','上野 → 輕井澤 11:02｜自由席以外為指定席｜每人 ¥7,550',null,1],
+ ['11:10','抵達輕井澤站南口','出閘門找「南口 South Exit」',M('軽井沢駅 南口')],
+ ['11:30','接駁車 Brown Route（棕色路線）','上車站 B-1 → 下車站 B-12M（Hotel West Main Lobby）\n南口：搭電梯到1樓 → 左走 → 過斑馬線右轉 → 往 Outlet 直走 → 下樓梯左轉就是接駁站',null],
+ ['12:00','Outlet','步行約 6 分鐘',M('軽井沢・プリンスショッピングプラザ')],
+ ['15:00','Check in：輕井澤王子大飯店 西館','禁菸王子小屋E｜共 2 晚｜入住 15:00 起、退房 12/26 11:00 前\n✅ 含早餐：12/25、12/26（5 位）\n❌ 憑證沒有列晚餐，晚餐要自己安排\n🛏️ 2 間臥室（各 3 張單人床）+ 客廳 + 2 間衛浴，最多住 5 位\n🧴 備品：牙刷、牙膏、沐浴乳、洗髮乳、護髮乳、毛巾、拖鞋、吹風機\n🚿 設備：浴缸、淋浴、智慧型馬桶、24 小時熱水',M('軽井沢プリンスホテルウエスト')]]},
+{tab:'Day 4',d:'12/25 (五)',e:'⛷️',title:'滑雪日',items:[
+ ['早上','飯店早餐（已含）','輕井澤王子大飯店 西館，5 位',null],
+ ['10:00','⛷️ 滑雪開始','輕井澤王子飯店滑雪場（就在飯店旁邊，不用跑別的雪場）\n流程：起床 → 穿雪衣 → 走到滑雪場 → 租雪具 → 上課\n10:00–16:00｜教練 Jeff（5 小時課程 + 1 小時休息）\n雪票約 ¥9,000／人（依當日價格與課程進度）\n租裝備首次或旺季請提前 90 分鐘抵達',M('輕井澤王子飯店滑雪場'),1],
+ ['16:00','滑雪結束','換裝、回飯店休息',null],
+ ['晚上','♨️ MOMIJI HOT-SPRING 溫泉','西館小木屋住客需另外付費：成人每次 ¥2,000\n最後受理 19:00',M('MOMIJI HOT-SPRING 軽井沢')],
+ ['','詳細注意事項','請看「備忘」分頁',null]]},
+{tab:'Day 5',d:'12/26 (六)',e:'✈️',title:'輕井澤 → 成田 → 返台',items:[
+ ['07:00','飯店早餐（已含）','輕井澤王子大飯店 西館｜8:10 接駁車出發前要退房（退房時限 11:00）',null],
+ ['07:50','到西館主大廳等接駁車','8:10 發車｜綠線 Green Route\n若時間趕可改搭計程車（約 2–5 分鐘）',null],
+ ['08:25','抵達輕井澤站南口','',M('軽井沢駅')],
+ ['08:56','🚄 北陸新幹線 ASAMA610','輕井澤 → 東京 10:11｜每人 ¥7,960｜5 位\n回程 QR 同樣要先換紙本車票',null,1],
+ ['11:03','成田特快 N\'EX 19號','東京 → 成田T2 11:53\n東京站轉乘：新幹線月台 → 1樓 JR轉乘區（跟著「JR線のりかえ」）→ 北/南轉乘口 → 中央通路朝丸之內方向 → 找 Narita Express 標示 → 搭電梯到 B5 月台',M('東京駅')],
+ ['12:00','抵達機場','退稅、託運行李、逛街、吃飯（方方、恩恩、小佩）',null],
+ ['15:00','Boarding（方方、恩恩、小佩）','15:30 成田T2 → 18:40 桃園T1（回程航班編號待補）',null,1],
+ ['晚上','🏨 小伃、苬苬：MUJI HOTEL GINZA','12/26 住銀座，隔天 12/27 返台',M('MUJI HOTEL GINZA')]]},
+{tab:'Day 6',d:'12/27 (日)',e:'🛫',title:'小伃、苬苬返台',items:[
+ ['--','早上','從 MUJI HOTEL GINZA 出發前往成田（交通待補）',M('MUJI HOTEL GINZA')],
+ ['15:30','✈️ CX451 成田T2 → 桃園T1','18:35 抵達｜託運 1PC',null,1]]}
+];
+var FLIGHT='<div class="box"><h3>👥 成員（共 5 位）</h3><ul><li>方方、恩恩、小佩：12/22 – 12/26</li><li>小伃：12/22 – 12/27</li><li>苬苬：12/23 – 12/27</li></ul><p class="muted">12/26 晚上小伃、苬苬住 MUJI HOTEL GINZA</p></div>'+'<div class="box"><h3>12/22 去程（方方、恩恩、小佩、小伃）</h3><div class="row"><div><div class="big">TPE 12:50</div><div class="muted">桃園第一航廈</div></div><div>✈️ CX450</div><div style="text-align:right"><div class="big">NRT 16:50</div><div class="muted">成田第二航廈</div></div></div><p class="muted">12/22 (二)｜手提 7KG、託運 23KG</p></div>'+
+'<div class="box"><h3>苬苬：12/23 去、12/27 回</h3><div class="row"><div><div class="big">TPE 12:50</div><div class="muted">桃園第一航廈</div></div><div>✈️ CX450</div><div style="text-align:right"><div class="big">NRT 16:50</div><div class="muted">成田第二航廈</div></div></div><div class="row" style="margin-top:12px"><div><div class="big">NRT 15:30</div><div class="muted">成田第二航廈</div></div><div>✈️ CX451</div><div style="text-align:right"><div class="big">TPE 18:35</div><div class="muted">桃園第一航廈</div></div></div><p class="muted">12/23 去程、12/27 回程｜託運 1PC｜小伃 12/22 與大家同班去程，回程班機待確認</p></div>'+
+'<div class="box"><h3>12/26 回程（方方、恩恩、小佩）</h3><div class="row"><div><div class="big">NRT 15:30</div><div class="muted">成田第二航廈</div></div><div>✈️</div><div style="text-align:right"><div class="big">TPE 18:40</div><div class="muted">桃園第一航廈</div></div></div><p class="muted">12/26 (六)｜航班編號待補</p></div>';
+var MEMO='<div class="box"><h3>🏨 住宿一覽</h3><ul><li>12/22–12/24：Ostay Ueno（上野）｜入住 16:00–22:00、12/24 10:00 前退房、不含早餐</li><li>12/24–12/26：輕井澤王子大飯店 西館</li><li>12/26 晚（小伃、苬苬）：MUJI HOTEL GINZA</li></ul></div>'+
+'<div class="box"><h3>🏨 Ostay Ueno</h3><ul><li>日期：12/22 (二) 16:00–22:00 入住 → 12/24 (四) 10:00 前退房，共 2 晚、1 間房、5 位</li><li>房型：豪華家庭房 54 m²，4 張大號雙人床（禁菸）</li><li>餐點：不含早餐</li><li>廚房：爐灶、冰箱、微波爐、電燒水壺、廚具、餐桌，另有洗衣機</li><li>浴室：私人浴室、免費洗浴用品、毛巾、拖鞋、吹風機、浴缸或淋浴、額外衛生間</li><li>費用：約 NT$22,522（含 10% 加值稅與清潔費），已由 Booking.com 預付</li><li>取消：入住 7 天前才可免費取消，現在已不可免費取消</li><li>地址：Taito-ku Higashiueno 5-22-4｜電話 +81 3 4588 3364｜不設停車場</li></ul></div>'+
+'<div class="box"><h3>🏨 輕井澤王子大飯店 西館</h3><ul><li>日期：12/24 (四) 15:00 入住 → 12/26 (六) 11:00 退房，共 2 晚、1 間房</li><li>房型：禁菸王子小屋E，最多 5 位；2 間臥室（各 3 張單人床）、1 間客廳、2 間衛浴</li><li>溫泉：MOMIJI HOT-SPRING 西館小木屋住客需另付，成人每次 ¥2,000，最後受理 19:00</li><li>餐點：含 12/25、12/26 早餐（5 位）；憑證沒列晚餐</li><li>備品：牙刷、牙膏、沐浴乳、洗髮乳、護髮乳、毛巾、拖鞋、吹風機</li><li>設備：私人浴室（浴缸、淋浴）、私人洗手間、智慧型馬桶、24 小時熱水</li><li>費用：已線上預付 NT$51,007（含服務費、溫泉稅、增值稅、住宿稅）</li><li>取消：12/20 23:59 前免費（已過）；12/23 23:59 前取消收 NT$21,423；之後不可退款。沒辦理入住也會收取消費</li><li>地址：長野縣輕井澤町 389-0193｜電話 +81-267-421111</li></ul></div>'+
+'<div class="box"><h3>⛷️ 上課小提醒</h3><ul><li><b>洋蔥式穿搭</b>：內層排汗衣；中層輕薄保暖衣（下雪可加一件）；外層雪衣選大一號或半號，留空間穿防摔衣褲</li><li>襪子：及膝長襪，最好防滑</li><li>前一天或當天早上看天氣預報調整穿著</li><li>鞋子必須完全合腳，穿長襪試穿</li><li>首次租借或旺季，至少提前 90 分鐘到裝備店</li><li>安全帽必備；護膝、護腕、墊臀視需求</li><li>單板需安全繩（租借店通常有提供）</li><li>只帶必要物品（手機、雪票、現金/信用卡、證件影本）放雪衣內側拉鍊口袋</li><li>新幹線票、護照、房卡鑰匙留在飯店或置物櫃</li></ul></div>';
+var tabs=document.getElementById('tabs'),app=document.getElementById('app'),cur=0;
+function item(x){var t='<div class="t"><div class="time">'+x[0]+'</div><div class="c'+(x[4]?' hl':'')+'"><h3>'+x[1]+(x[3]?'<a class="pin" target="_blank" href="'+x[3]+'">📍</a>':'')+'</h3>'+(x[2]?'<p>'+x[2]+'</p>':'')+'</div></div>';return t}
+function render(){
+ var h='';DAYS.forEach(function(d,i){h+='<div class="tab'+(i==cur?' on':'')+'" onclick="go('+i+')"><b>'+d.e+'</b>'+d.tab+'</div>'});
+ h+='<div class="tab'+(cur==DAYS.length?' on':'')+'" onclick="go('+DAYS.length+')"><b>✈️</b>航班</div><div class="tab'+(cur==DAYS.length+1?' on':'')+'" onclick="go('+(DAYS.length+1)+')"><b>📝</b>備忘</div>';
+ tabs.innerHTML=h;
+ if(cur<DAYS.length){var d=DAYS[cur];app.innerHTML='<h2>'+d.d+' · '+d.title+'</h2>'+d.items.map(item).join('')}
+ else app.innerHTML=cur==DAYS.length?'<h2>航班資訊</h2>'+FLIGHT:'<h2>備忘</h2>'+MEMO;
+ window.scrollTo(0,0)}
+function go(i){cur=i;render()}
+render();
+</script></body></html>

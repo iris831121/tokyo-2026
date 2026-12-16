@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京・輕井澤天氣</title>
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#4a3b32;--sub:#8c7b6e;--line:#e6d9cb;--acc:#c98b6b;--soft:#f6e9df;--blue:#e8f0f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.5}
+header{padding:22px 16px 8px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+main{max-width:640px;margin:0 auto;padding:12px 16px 40px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(120,90,60,.06)}
+.day.ski{background:var(--blue)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.dh b{font-size:16px}.dh span{font-size:12px;color:var(--sub)}
+.city{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.city:first-of-type{border-top:0}
+.ic{font-size:30px;width:40px;text-align:center}
+.nm{font-weight:600;font-size:14px}.d{font-size:13px;color:var(--sub)}
+.tp{margin-left:auto;text-align:right;font-weight:700}.tp small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.note{font-size:13px;color:var(--sub);text-align:center;margin:8px 0}
+a{color:var(--acc)}
+.tip{background:#fff4e0;border:1px solid #f0d9a8;border-radius:12px;padding:10px;font-size:13px;margin-bottom:12px}
+</style></head><body>
+<header><h1>🌤️ 東京・輕井澤天氣</h1><p id="upd">載入中…</p></header>
+<main id="app"></main>
+<script>
+var CITIES=[{n:'東京',lat:35.6895,lon:139.6917},{n:'輕井澤',lat:36.3486,lon:138.635}];
+var DAYS=[['2026-12-22','12/22 (二)','抵達東京'],['2026-12-23','12/23 (三)','東京'],['2026-12-24','12/24 (四)','去輕井澤'],['2026-12-25','12/25 (五)','⛷️ 滑雪日'],['2026-12-26','12/26 (六)','回東京・成田'],['2026-12-27','12/27 (日)','小伃、苬苬返台']];
+function wc(c){
+ if(c===0)return['☀️','晴'];if(c<=2)return['🌤️','晴時多雲'];if(c==3)return['☁️','陰'];
+ if(c==45||c==48)return['🌫️','霧'];if(c>=51&&c<=57)return['🌦️','毛毛雨'];
+ if(c>=61&&c<=67)return['🌧️','雨'];if(c>=71&&c<=77)return['❄️','雪'];
+ if(c>=80&&c<=82)return['🌦️','陣雨'];if(c==85||c==86)return['🌨️','陣雪'];if(c>=95)return['⛈️','雷雨'];return['🌡️','—']}
+function r(x){return x==null?'—':Math.round(x)}
+function load(c){
+ var u='https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,wind_speed_10m_max&timezone=Asia%2FTokyo&start_date=2026-12-22&end_date=2026-12-27';
+ return fetch(u).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()});
+}
+Promise.all(CITIES.map(load)).then(function(res){
+ var h='<div class="tip">預報只能看約 16 天內，越接近出發越準。滑雪前一天請再看一次。</div>';
+ DAYS.forEach(function(d,i){
+  h+='<div class="day'+(d[0]=='2026-12-25'?' ski':'')+'"><div class="dh"><b>'+d[1]+'</b><span>'+d[2]+'</span></div>';
+  CITIES.forEach(function(c,k){
+   var D=res[k].daily,j=D.time.indexOf(d[0]);
+   if(j<0){h+='<div class="city"><div class="nm">'+c.n+'</div><div class="d">尚無預報</div></div>';return}
+   var w=wc(D.weather_code[j]),sn=D.snowfall_sum[j];
+   h+='<div class="city"><div class="ic">'+w[0]+'</div><div><div class="nm">'+c.n+' · '+w[1]+'</div><div class="d">降雨機率 '+r(D.precipitation_probability_max[j])+'%'+(sn>0?' · 降雪 '+sn.toFixed(1)+' cm':'')+' · 風 '+r(D.wind_speed_10m_max[j])+' km/h</div></div><div class="tp">'+r(D.temperature_2m_max[j])+'° / '+r(D.temperature_2m_min[j])+'°<small>高 / 低 °C</small></div></div>';
+  });
+  h+='</div>';
+ });
+ h+='<div class="note">資料來源：Open-Meteo<br>官方預報：<a target="_blank" href="https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=130010&lang=cn_zt">東京 氣象廳</a> · <a target="_blank" href="https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=200010&lang=cn_zt">長野 氣象廳</a></div>';
+ document.getElementById('app').innerHTML=h;
+ document.getElementById('upd').textContent='更新時間：'+new Date().toLocaleString('zh-TW',{hour12:false});
+}).catch(function(e){
+ document.getElementById('upd').textContent='';
+ document.getElementById('app').innerHTML='<div class="tip">天氣載入失敗，請檢查網路後重新整理。<br>也可直接看氣象廳：<a target="_blank" href="https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=130010&lang=cn_zt">東京</a> · <a target="_blank" href="https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=200010&lang=cn_zt">長野</a></div>';
+});
+</script></body></html>
