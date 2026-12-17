@@ -36,7 +36,7 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--acc);font-size:13px}
 function M(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 var DAYS=[
 {tab:'Day 1',d:'12/22 (二)',e:'🛬',title:'抵達東京・上野',items:[
- ['09:30','包車出發','前往桃園機場第一航廈',null],
+ ['09:30','包車出發','前往桃園機場第一航廈\n包車費 NT$1,100（方方、恩恩、小佩分攤）',null],
  ['12:50','✈️ CX450 桃園T1 → 成田T2','16:50 抵達｜手提 7KG、託運 23KG',null,1],
  ['17:30','成田T2航廈','搭 SKYLINER 到京成上野\n轉銀座線 上野(G16)→稻荷町(G17) 2號出口(電梯)',null],
  ['19:00','Check in：Ostay Ueno','豪華家庭房（54 m²、4 張大號雙人床，5 位）｜入住時間 16:00–22:00，預計 19:00–20:00 到\n❌ 不含早餐\n🍳 有小廚房：爐灶、冰箱、微波爐、電燒水壺、廚具、餐桌\n🧺 洗衣機、空調、暖氣、電視、免費 WiFi\n🧴 免費洗浴用品、毛巾、拖鞋、吹風機、浴缸或淋浴、額外衛生間\n🚭 禁菸｜不設停車場',M('Ostay Ueno')],
@@ -70,15 +70,16 @@ var DAYS=[
  ['11:03','成田特快 N\'EX 19號','東京 → 成田T2 11:53\n東京站轉乘：新幹線月台 → 1樓 JR轉乘區（跟著「JR線のりかえ」）→ 北/南轉乘口 → 中央通路朝丸之內方向 → 找 Narita Express 標示 → 搭電梯到 B5 月台',M('東京駅')],
  ['12:00','抵達機場','退稅、託運行李、逛街、吃飯（方方、恩恩、小佩）',null],
  ['15:00','Boarding（方方、恩恩、小佩）','CX451｜15:30 成田T2 → 18:40 桃園T1',null,1],
- ['晚上','🏨 小伃、苬苬：MUJI HOTEL GINZA','12/26 住銀座，隔天 12/27 返台',M('MUJI HOTEL GINZA')]]},
+ ['晚上','🏨 小伃、苬苬：MUJI HOTEL GINZA','房型 TYPE C（附浴缸）｜2 位｜入住 15:00–24:00，預計 15:00 抵達\n✅ 含早餐（簡單食物與大地饋贈，約 90 種）\n12/27 11:00 前退房',M('MUJI HOTEL GINZA')]]},
 {tab:'Day 6',d:'12/27 (日)',e:'🛫',title:'小伃、苬苬返台',items:[
- ['--','早上','從 MUJI HOTEL GINZA 出發前往成田（交通待補）',M('MUJI HOTEL GINZA')],
+ ['早上','飯店早餐（已含）、11:00 前退房','MUJI HOTEL GINZA\n從銀座前往成田的交通待補',M('MUJI HOTEL GINZA')],
  ['15:30','✈️ CX451 成田T2 → 桃園T1','18:35 抵達｜託運 1PC',null,1]]}
 ];
 var FLIGHT='<div class="box"><h3>👥 成員（共 5 位）</h3><ul><li>方方、恩恩、小佩：12/22 – 12/26</li><li>小伃：12/22 – 12/27</li><li>苬苬：12/23 – 12/27</li></ul><p class="muted">12/26 晚上小伃、苬苬住 MUJI HOTEL GINZA</p></div>'+'<div class="box"><h3>12/22 去程（方方、恩恩、小佩、小伃）</h3><div class="row"><div><div class="big">TPE 12:50</div><div class="muted">桃園第一航廈</div></div><div>✈️ CX450</div><div style="text-align:right"><div class="big">NRT 16:50</div><div class="muted">成田第二航廈</div></div></div><p class="muted">12/22 (二)｜手提 7KG、託運 23KG</p></div>'+
-'<div class="box"><h3>苬苬：12/23 去、12/27 回</h3><div class="row"><div><div class="big">TPE 12:50</div><div class="muted">桃園第一航廈</div></div><div>✈️ CX450</div><div style="text-align:right"><div class="big">NRT 16:50</div><div class="muted">成田第二航廈</div></div></div><div class="row" style="margin-top:12px"><div><div class="big">NRT 15:30</div><div class="muted">成田第二航廈</div></div><div>✈️ CX451</div><div style="text-align:right"><div class="big">TPE 18:35</div><div class="muted">桃園第一航廈</div></div></div><p class="muted">12/23 去程、12/27 回程｜託運 1PC｜小伃 12/22 與大家同班去程，回程班機待確認</p></div>'+
+'<div class="box"><h3>苬苬：12/23 去、12/27 回（小伃回程同班）</h3><div class="row"><div><div class="big">TPE 12:50</div><div class="muted">桃園第一航廈</div></div><div>✈️ CX450</div><div style="text-align:right"><div class="big">NRT 16:50</div><div class="muted">成田第二航廈</div></div></div><div class="row" style="margin-top:12px"><div><div class="big">NRT 15:30</div><div class="muted">成田第二航廈</div></div><div>✈️ CX451</div><div style="text-align:right"><div class="big">TPE 18:35</div><div class="muted">桃園第一航廈</div></div></div><p class="muted">苬苬 12/23 去程、12/27 回程｜小伃 12/22 與大家同班去程，12/27 回程與苬苬同班 CX451｜託運 1PC</p></div>'+
 '<div class="box"><h3>12/26 回程（方方、恩恩、小佩）</h3><div class="row"><div><div class="big">NRT 15:30</div><div class="muted">成田第二航廈</div></div><div>✈️ CX451</div><div style="text-align:right"><div class="big">TPE 18:40</div><div class="muted">桃園第一航廈</div></div></div><p class="muted">12/26 (六)｜CX451</p></div>';
-var MEMO='<div class="box"><h3>🏨 住宿一覽</h3><ul><li>12/22–12/24：Ostay Ueno（上野）｜入住 16:00–22:00、12/24 10:00 前退房、不含早餐</li><li>12/24–12/26：輕井澤王子大飯店 西館</li><li>12/26 晚（小伃、苬苬）：MUJI HOTEL GINZA</li></ul></div>'+
+var MEMO='<div class="box"><h3>🏨 住宿一覽</h3><ul><li>12/22–12/24：Ostay Ueno（上野）｜入住 16:00–22:00、12/24 10:00 前退房、不含早餐</li><li>12/24–12/26：輕井澤王子大飯店 西館</li><li>12/26 晚（小伃、苬苬）：MUJI HOTEL GINZA｜入住 15:00–24:00、12/27 11:00 前退房、含早餐</li></ul></div>'+
+'<div class="box"><h3>🏨 MUJI HOTEL GINZA（小伃、苬苬）</h3><ul><li>日期：12/26 (六) 15:00–24:00 入住（預計 15:00 抵達）→ 12/27 (日) 11:00 退房，共 1 晚、1 間房、2 位</li><li>房型：TYPE C（附浴缸）</li><li>餐點：含早餐（簡單食物與大地饋贈，約 90 種）</li><li>費用：¥68,600（含稅），線上支付，由苬苬付款</li></ul></div>'+
 '<div class="box"><h3>🏨 Ostay Ueno</h3><ul><li>日期：12/22 (二) 16:00–22:00 入住 → 12/24 (四) 10:00 前退房，共 2 晚、1 間房、5 位</li><li>房型：豪華家庭房 54 m²，4 張大號雙人床（禁菸）</li><li>餐點：不含早餐</li><li>廚房：爐灶、冰箱、微波爐、電燒水壺、廚具、餐桌，另有洗衣機</li><li>浴室：私人浴室、免費洗浴用品、毛巾、拖鞋、吹風機、浴缸或淋浴、額外衛生間</li><li>費用：約 NT$22,522（含 10% 加值稅與清潔費），已由 Booking.com 預付</li><li>取消：入住 7 天前才可免費取消，現在已不可免費取消</li><li>地址：Taito-ku Higashiueno 5-22-4｜電話 +81 3 4588 3364｜不設停車場</li></ul></div>'+
 '<div class="box"><h3>🏨 輕井澤王子大飯店 西館</h3><ul><li>日期：12/24 (四) 15:00 入住 → 12/26 (六) 11:00 退房，共 2 晚、1 間房</li><li>房型：禁菸王子小屋E，最多 5 位；2 間臥室（各 3 張單人床）、1 間客廳、2 間衛浴</li><li>溫泉：MOMIJI HOT-SPRING 西館小木屋住客需另付，成人每次 ¥2,000，最後受理 19:00</li><li>餐點：含 12/25、12/26 早餐（5 位）；憑證沒列晚餐</li><li>備品：牙刷、牙膏、沐浴乳、洗髮乳、護髮乳、毛巾、拖鞋、吹風機</li><li>設備：私人浴室（浴缸、淋浴）、私人洗手間、智慧型馬桶、24 小時熱水</li><li>費用：已線上預付 NT$51,007（含服務費、溫泉稅、增值稅、住宿稅）</li><li>取消：12/20 23:59 前免費（已過）；12/23 23:59 前取消收 NT$21,423；之後不可退款。沒辦理入住也會收取消費</li><li>地址：長野縣輕井澤町 389-0193｜電話 +81-267-421111</li></ul></div>'+
 '<div class="box"><h3>⛷️ 上課小提醒</h3><ul><li><b>洋蔥式穿搭</b>：內層排汗衣；中層輕薄保暖衣（下雪可加一件）；外層雪衣選大一號或半號，留空間穿防摔衣褲</li><li>襪子：及膝長襪，最好防滑</li><li>前一天或當天早上看天氣預報調整穿著</li><li>鞋子必須完全合腳，穿長襪試穿</li><li>首次租借或旺季，至少提前 90 分鐘到裝備店</li><li>安全帽必備；護膝、護腕、墊臀視需求</li><li>單板需安全繩（租借店通常有提供）</li><li>只帶必要物品（手機、雪票、現金/信用卡、證件影本）放雪衣內側拉鍊口袋</li><li>新幹線票、護照、房卡鑰匙留在飯店或置物櫃</li></ul></div>';
