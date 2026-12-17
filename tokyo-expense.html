@@ -115,6 +115,7 @@ function seedKnown(){
    {by:ME||'',cur:'TWD',date:'12/24',cat:'🏨 住宿',payer:'方方',who:all.slice(),name:'輕井澤王子大飯店 西館 2 晚（預付）',amt:51007},
    {by:ME||'',cur:'TWD',date:'12/22',cat:'🚃 交通',payer:'小佩',who:['方方','恩恩','小佩'],name:'Day 1 包車（桃園機場）',amt:1100},
    {by:ME||'',cur:'JPY',date:'12/26',cat:'🏨 住宿',payer:'苬苬',who:['小伃','苬苬'],name:'MUJI HOTEL GINZA 1 晚（含早餐）',amt:68600},
+   {by:ME||'',cur:'JPY',date:'12/26',cat:'🚃 交通',payer:'方方',who:['方方','恩恩','小佩'],name:'成田特快 N\'EX 東京→成田T2（3 位）',amt:9420},
    {by:ME||'',cur:'TWD',date:'12/22',cat:'🏨 住宿',payer:'小佩',who:all.slice(),name:'Ostay Ueno 2 晚（Booking 預付）',amt:22522},
    {by:ME||'',cur:'TWD',date:'12/25',cat:'🎫 門票雪票',payer:'小佩',who:all.slice(),name:'Jeff 滑雪課 5 人（含 9 折與交通費）',amt:20600},
    {by:ME||'',cur:'JPY',date:'12/24',cat:'🚃 交通',payer:'小伃',who:all.slice(),name:'北陸新幹線 ASAMA607＋610（5 位）',amt:79488}];
@@ -173,7 +174,7 @@ function vList(){
   var h='<div class="box"><div class="row"><div><div class="s" style="font-size:13px;color:var(--sub)">總支出</div><div style="font-size:24px;font-weight:700">¥'+fmt(tot)+'</div><div style="color:var(--sub);font-size:13px">約 NT$'+fmt(twd(tot))+'</div></div>'+
   '<div style="text-align:right"><label style="margin:0">匯率 ¥1 = NT$</label><input style="width:90px" type="number" step="0.001" value="'+rate+'" onchange="setRate(this.value)"></div></div></div>';
   h+='<div class="chips" style="margin-bottom:12px">'+[['all','全部'],['paid','我付的'],['share','我分攤的']].map(function(x){return '<span class="chip'+(flt==x[0]?' on':'')+'" onclick="setFlt(\''+x[0]+'\')">'+x[1]+'</span>'}).join('')+'</div>';
-  h+='<div style="text-align:center;margin-bottom:12px"><button class="ghost" onclick="seedKnown()">匯入已知帳目（住宿、包車、新幹線、滑雪課）</button></div>';
+  h+='<div style="text-align:center;margin-bottom:12px"><button class="ghost" onclick="seedKnown()">匯入已知帳目（住宿、交通、滑雪課）</button></div>';
   if(!expenses.length)return h+'<div class="box" style="text-align:center;color:var(--sub)">還沒有記帳，點上面「＋ 記一筆」</div>';
   DATES.forEach(function(d){
     var xs=expenses.filter(function(e){return e.date==d&&(flt=='all'||(flt=='paid'&&e.payer==ME)||(flt=='share'&&e.who.indexOf(ME)>=0))});if(!xs.length)return;
